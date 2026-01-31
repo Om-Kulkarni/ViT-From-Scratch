@@ -135,7 +135,13 @@ def train(config: DictConfig) -> None:
 
         if val_acc > best_val_acc:
             best_val_acc = val_acc
-            save_path = "best_model.pth"
+
+            # Create weights directory
+            weights_dir = Path("weights")
+            weights_dir.mkdir(parents=True, exist_ok=True)
+
+            save_path = weights_dir / "best_model.pth"
+
             torch.save(
                 {
                     "epoch": epoch + 1,
@@ -146,8 +152,8 @@ def train(config: DictConfig) -> None:
                 },
                 save_path,
             )
-            wandb.save(save_path)
-            log.info(f"Saved new best model with Acc: {val_acc:.2f}%")
+            wandb.save(str(save_path))
+            log.info(f"Saved new best model with Acc: {val_acc:.2f}% to {save_path}")
 
     wandb.finish()
 

@@ -41,8 +41,10 @@ def evaluate(config: DictConfig) -> None:
     ).to(device)
 
     # Load Checkpoint
-    checkpoint_path = "best_model.pth"
-    if Path(checkpoint_path).exists():
+    checkpoint_path = getattr(config, "checkpoint_path", "weights/best_model.pth")
+    checkpoint_path = Path(checkpoint_path)
+
+    if checkpoint_path.exists():
         log.info(f"Loading checkpoint from {checkpoint_path}")
         checkpoint = torch.load(checkpoint_path, map_location=device)
         model.load_state_dict(checkpoint["model_state_dict"])
@@ -54,9 +56,13 @@ def evaluate(config: DictConfig) -> None:
     model.eval()
 
     # Get class names
-    # Get class names
     # ImageFolder.classes gives valid class names
     class_names = val_loader.dataset.dataset.classes
+
+    # Create visualizations directory
+    viz_dir = Path("visualizations")
+    viz_dir.mkdir(parents=True, exist_ok=True)
+    save_path = viz_dir / "predictions.png"
 
     # Visualization
     visualize_predictions(
@@ -67,6 +73,7 @@ def evaluate(config: DictConfig) -> None:
         config.data.mean,
         config.data.std,
         num_samples=36,
+        save_path=str(save_path),
     )
 
 

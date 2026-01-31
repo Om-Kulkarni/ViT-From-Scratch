@@ -11,6 +11,7 @@ def visualize_predictions(
     mean: list[float],
     std: list[float],
     num_samples: int = 36,
+    save_path: str = "predictions.png",
 ) -> None:
     """Visualizes predictions on a grid.
 
@@ -69,6 +70,6 @@ def visualize_predictions(
         plt.axis("off")
 
     plt.tight_layout()
-    plt.savefig("predictions.png")
-    print("Saved visualization to predictions.png")
+    plt.savefig(save_path)
+    print(f"Saved visualization to {save_path}")
     plt.close()
