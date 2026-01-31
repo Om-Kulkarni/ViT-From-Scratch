@@ -27,15 +27,17 @@ def visualize_predictions(
     sample_images = []
     sample_labels = []
 
-    for images, labels in loader:
-        for i in range(len(images)):
-            if len(sample_images) < num_samples:
-                sample_images.append(images[i])
-                sample_labels.append(labels[i])
-            else:
-                break
-        if len(sample_images) == num_samples:
-            break
+    # Randomly sample from the dataset
+    dataset = loader.dataset
+    total_len = len(dataset)
+    num_samples = min(num_samples, total_len)
+
+    indices = torch.randperm(total_len)[:num_samples]
+
+    for idx in indices:
+        image, label = dataset[idx]
+        sample_images.append(image)
+        sample_labels.append(label)
 
     images_to_predict = torch.stack(sample_images).to(device)
     labels_true = torch.tensor(sample_labels).to(device)
