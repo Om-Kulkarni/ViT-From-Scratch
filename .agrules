@@ -1,0 +1,28 @@
+# ML Coding Guidelines and Project Rules
+
+## General
+- Follow PEP 8 style guidelines.
+- Use type hinting for function arguments and return values.
+- Docstrings are mandatory for all classes and functions (Google style).
+- Code should be modular and reusable.
+
+## PyTorch Specifics
+- Subclass `nn.Module` for all model components.
+- Use `torch.utils.data.Dataset` and `DataLoader` for data handling.
+- Prefer `torch.Tensor` over `np.ndarray` when working within the model pipeline.
+- Device agnostic code: always use `to(device)`.
+
+## Hydra Configuration
+- All hyperparameters must be defined in yaml config files.
+- Do not hardcode paths or hyperparameters in python files.
+- Use `hydra.main` decorator for entry points.
+
+## Logging
+- Use `logging` module for console output.
+- Use `wandb` for experiment tracking (metrics, artifacts, model checkpoints).
+- Log important metrics: loss, accuracy, learning rate.
+
+## Directory Structure
+- Keep `src/` for source code.
+- `configs/` for configuration files.
+- `notebooks/` for experimental notebooks (if any).

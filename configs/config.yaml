@@ -1,0 +1,15 @@
+defaults:
+  - _self_
+  - model: vit_custom
+  - data: gtsrb
+
+# Global Training Hyperparameters
+epochs: 10
+batch_size: 32
+learning_rate: 1e-3
+seed: 42
+device: "cuda"
+
+# Logging
+project_name: "GTSRB-ViT-Scratch"
+run_name: "vit-custom-run"

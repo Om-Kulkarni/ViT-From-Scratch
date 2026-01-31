@@ -1,0 +1,11 @@
+# Model Architecture Hyperparameters
+name: "vit_custom"
+img_size: [64, 64]
+patch_size: 8
+in_channels: 3
+num_classes: 43
+embed_dim: 128
+depth: 6
+num_heads: 4
+mlp_ratio: 4
+dropout: 0.1

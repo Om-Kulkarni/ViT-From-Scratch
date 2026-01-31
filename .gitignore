@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info
+build/
+dist/
+wheels/
+.Python
+env/
+venv/
+.venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IDEs
+.vscode/
+.idea/
+
+# Project Data
+data/
+outputs/
+multirun/
+
+# Model Checkpoints and Artifacts
+*.pth
+*.ckpt
+*.pt
+best_model.pth
+
+# Visualizations
+*.png
+*.jpg
+*.jpeg
+predictions.png
+
+# WandB
+wandb/
+
+# Hydra
+.hydra/
+
+# System
+.DS_Store
+Thumbs.db
