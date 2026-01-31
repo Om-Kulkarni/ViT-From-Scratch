@@ -29,6 +29,7 @@ multirun/
 *.ckpt
 *.pt
 best_model.pth
+weights/
 
 # Visualizations
 *.png

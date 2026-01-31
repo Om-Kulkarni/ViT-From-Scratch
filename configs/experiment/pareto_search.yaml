@@ -1,0 +1,33 @@
+# @package _global_
+
+# to execute: python train_search.py +experiment=pareto_search
+
+defaults:
+  - override /hydra/sweeper: optuna
+
+# Optimization objectives
+# We want to Maximize Validation Accuracy and Minimize Inference Latency
+# train_search.py returns (val_acc, latency_ms)
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    # Using default TPESampler which supports Multi-Objective optimization (MOTPE)
+    # Directions correspond to the return values of train_search.py:
+    # 1. final_val_acc -> maximize
+    # 2. latency_ms -> minimize
+    direction: [maximize, minimize]
+    n_trials: 20
+    n_jobs: 1
+    storage: null
+    study_name: pareto_search
+    params:
+      model.depth: choice(2, 4, 6)
+      model.embed_dim: choice(64, 128)
+      model.patch_size: choice(4, 8)
+      model.num_heads: choice(2, 4)
+      learning_rate: tag(log, interval(1e-4, 1e-2)) 
+
+# Overrides for the search
+epochs: 5 # Reduce epochs for search efficiency (optional, but good practice)
+bs: 64    # Increase batch size for speed if possible
