@@ -27,15 +27,23 @@ class EncoderBlock(nn.Module):
         self.norm2 = nn.LayerNorm(embed_dim)
         self.mlp = MLP(embed_dim, mlp_ratio, dropout)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, return_attention: bool = False) -> torch.Tensor:
         """Forward pass of EncoderBlock.
 
         Args:
             x (torch.Tensor): Input tensor.
+            return_attention (bool): Whether to return attention weights. Defaults to False.
 
         Returns:
             torch.Tensor: Output tensor.
         """
+        if return_attention:
+            norm1_x = self.norm1(x)
+            attn_output, attn_weights = self.msa(norm1_x, return_attention=True)
+            x = x + attn_output
+            x = x + self.mlp(self.norm2(x))
+            return x, attn_weights
+
         x = x + self.msa(self.norm1(x))
         x = x + self.mlp(self.norm2(x))
         return x

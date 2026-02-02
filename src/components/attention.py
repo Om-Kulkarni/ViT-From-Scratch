@@ -24,7 +24,7 @@ class MultiHeadAttention(nn.Module):
         self.qkv_proj = nn.Linear(embed_dims, embed_dims * 3)
         self.out_proj = nn.Linear(embed_dims, embed_dims)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, return_attention: bool = False) -> torch.Tensor:
         """Forward pass of MultiHeadAttention.
 
         Args:
@@ -55,4 +55,7 @@ class MultiHeadAttention(nn.Module):
         attn_output = attn_output.reshape(batch_size, seq_len, self.embed_dims)
 
         output = self.out_proj(attn_output)
+        if return_attention:
+            return output, attn_weights
+
         return output

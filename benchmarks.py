@@ -6,6 +6,7 @@ from torch.utils.data import DataLoader
 import time
 import os
 import io
+import json
 from pathlib import Path
 from typing import Tuple, Dict, Any
 import logging
@@ -32,6 +33,7 @@ from src.utils.edge_utils import (
     quantize_to_fp16,
     quantize_to_int8,
     export_to_onnx,
+    quantize_onnx_model,
 )
 
 log = logging.getLogger(__name__)
@@ -302,6 +304,45 @@ def main(config: DictConfig) -> None:
                 "Throughput (samp/s)": onnx_thru,
             }
         )
+
+        # --- INT8 ONNX ---
+        # Reuse existing ONNX runtime check logic implicitly or create new block
+
+    if ONNX_AVAILABLE:
+        log.info("Benchmarking INT8 ONNX...")
+        onnx_int8_path = "weights/model_int8.onnx"
+        if quantize_onnx_model(onnx_path, onnx_int8_path):
+            onnx_int8_size = os.path.getsize(onnx_int8_path) / (1024 * 1024)
+
+            # Create session
+            ort_sess_int8 = ort.InferenceSession(onnx_int8_path, providers=providers)
+            # Latency (Batch 1)
+            # Warmup
+            for _ in range(10):
+                ort_sess_int8.run(None, {input_name: dummy_np})
+
+            start = time.perf_counter()
+            for _ in range(100):
+                ort_sess_int8.run(None, {input_name: dummy_np})
+            end = time.perf_counter()
+            onnx_int8_lat = ((end - start) / 100) * 1000
+
+            # Acc / Thru
+            onnx_int8_acc, onnx_int8_thru, _ = measure_throughput_accuracy(
+                ort_sess_int8, test_loader, torch.device("cpu"), is_onnx=True
+            )
+
+            variants.append(
+                {
+                    "Name": "INT8 ONNX",
+                    "Size (MB)": onnx_int8_size,
+                    "Accuracy (%)": onnx_int8_acc,
+                    "Latency (ms)": onnx_int8_lat,
+                    "Throughput (samp/s)": onnx_int8_thru,
+                }
+            )
+        else:
+            log.warning("Skipping INT8 ONNX benchmark.")
     else:
         log.warning("ONNX Runtime not available. Skipping ONNX benchmark.")
 
@@ -334,6 +375,13 @@ def main(config: DictConfig) -> None:
             print(
                 f"{v['Name']} | {v['Size (MB)']:.2f} | {v['Accuracy (%)']:.2f} | {v['Latency (ms)']:.4f} | {v['Throughput (samp/s)']:.2f}"
             )
+
+    # Save to JSON for visualization
+    output_dir = Path("visualizations")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with open(output_dir / "benchmark_results.json", "w") as f:
+        json.dump(variants, f, indent=4)
+    log.info(f"Benchmark results saved to {output_dir / 'benchmark_results.json'}")
 
 
 if __name__ == "__main__":

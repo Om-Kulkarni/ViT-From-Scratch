@@ -46,19 +46,25 @@ class VisionTransformer(nn.Module):
 
         self.head = nn.Linear(embed_dim, num_classes)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, return_attention: bool = False) -> torch.Tensor:
         """Forward pass of VisionTransformer.
 
         Args:
             x (torch.Tensor): Input tensor.
+            return_attention (bool): Whether to return attention weights. Defaults to False.
 
         Returns:
-            torch.Tensor: Logits.
+            torch.Tensor: Logits (and attention weights list if return_attention=True).
         """
         x = self.patch_embed(x)
 
+        attn_weights_list = []
         for layer in self.encoder:
-            x = layer(x)
+            if return_attention:
+                x, attn_weights = layer(x, return_attention=True)
+                attn_weights_list.append(attn_weights)
+            else:
+                x = layer(x)
 
         x = self.norm(x)
 
@@ -67,4 +73,8 @@ class VisionTransformer(nn.Module):
 
         # Prediction
         logits = self.head(cls_token)
+
+        if return_attention:
+            return logits, attn_weights_list
+
         return logits

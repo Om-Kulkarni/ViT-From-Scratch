@@ -5,6 +5,16 @@ import torch.quantization
 import numpy as np
 from pathlib import Path
 from typing import Union, Tuple
+import logging
+
+try:
+    from onnxruntime.quantization import quantize_dynamic, QuantType
+
+    ONNX_QUANT_AVAILABLE = True
+except ImportError:
+    ONNX_QUANT_AVAILABLE = False
+
+log = logging.getLogger(__name__)
 
 
 def measure_latency(
@@ -116,3 +126,33 @@ def export_to_onnx(
         output_names=["output"],
         dynamic_axes={"input": {0: "batch_size"}, "output": {0: "batch_size"}},
     )
+
+
+def quantize_onnx_model(
+    onnx_path: Union[str, Path], output_path: Union[str, Path]
+) -> bool:
+    """Quantizes an ONNX model to INT8 (Dynamic).
+
+    Args:
+        onnx_path (Union[str, Path]): Path to correct ONNX model.
+        output_path (Union[str, Path]): Path to save quantized model.
+
+    Returns:
+        bool: True if successful, False otherwise.
+    """
+    if not ONNX_QUANT_AVAILABLE:
+        log.warning(
+            "ONNX Quantization not available (onnxruntime not installed or missing quantization)."
+        )
+        return False
+
+    try:
+        quantize_dynamic(
+            model_input=str(onnx_path),
+            model_output=str(output_path),
+            weight_type=QuantType.QUInt8,
+        )
+        return True
+    except Exception as e:
+        log.error(f"ONNX Quantization failed: {e}")
+        return False
