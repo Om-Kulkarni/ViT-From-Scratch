@@ -20,7 +20,7 @@ venv/
 .idea/
 
 # Project Data
-data/
+/data/
 outputs/
 multirun/
 
