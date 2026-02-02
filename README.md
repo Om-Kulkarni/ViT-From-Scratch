@@ -1,4 +1,4 @@
-# AchtungViT: Multi-Objective ViT for Edge Deployment
+# ViT-From-Scratch: Multi-Objective ViT for Edge Deployment
 
 ![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?style=for-the-badge&logo=PyTorch&logoColor=white)
 ![Hydra](https://img.shields.io/badge/Config-Hydra-89b8cd)
@@ -21,8 +21,8 @@ This project uses `uv` for dependency management, but supports standard pip as w
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/AchtungViT.git
-cd AchtungViT
+git clone https://github.com/your-username/ViT-From-Scratch.git
+cd ViT-From-Scratch
 
 # Install dependencies
 uv sync
@@ -91,3 +91,23 @@ uv run python benchmarks.py model.depth=2 model.embed_dim=64 model.num_heads=4
 
 ## 📊 Results
 Using this pipeline, we successfully compressed the baseline ViT by **4.7x** (0.47MB -> 0.10MB) and achieved **0.26ms latency** on edge hardware without losing accuracy (>99.4%).
+
+---
+
+## 🧪 Testing
+
+To ensure the reliability of the codebase, a comprehensive suite of unit tests is provided.
+
+### Running Tests
+
+You can run the full test suite using `uv` and `pytest`:
+
+```bash
+uv run python -m pytest src/tests
+```
+
+### Test Coverage
+- **Components**: `Attention`, `MLP`, `PatchEmbed`, `Block`.
+- **Models**: `VisionTransformer` (Output shapes, Defaults).
+- **Data**: `GTSRBDataModule` (Mocked downloads, Dataloaders).
+- **Utils**: `Latency`, `Quantization` (FP16, INT8), `ONNX Export`.
